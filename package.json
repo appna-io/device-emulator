@@ -15,7 +15,8 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "dev": "vite",
@@ -60,5 +61,5 @@
     "iframe"
   ],
   "author": "AppNA",
-  "license": "UNLICENSED"
+  "license": "MIT"
 }

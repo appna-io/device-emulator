@@ -1,6 +1,7 @@
 # Device Emulator
 
-See any website or React app on a phone or tablet, with an on-screen keyboard that types.
+See any website or React app on a phone or tablet, with an on-screen keyboard that types. Made by
+[AppNA](https://appna.io).
 
 **[Try the demo](https://appna-io.github.io/device-emulator/)**
 
@@ -78,3 +79,7 @@ npm test      # Chromium, Firefox and WebKit
 
 A push to `main` that changes the package publishes its next patch version. Put `[skip publish]` in the
 commit message to hold it back. Every push updates the demo.
+
+## License
+
+MIT © 2026 [AppNA.io](https://appna.io)
