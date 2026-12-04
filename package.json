@@ -1,21 +1,27 @@
 {
-  "name": "device-emulator",
-  "private": true,
+  "name": "@appna/device-emulator",
   "version": "0.1.0",
-  "description": "Preview a React app inside a phone or tablet frame, with an on-screen keyboard that types.",
+  "description": "See any website or React app on a phone or tablet, with an on-screen keyboard that types.",
   "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.js"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
   },
   "files": [
-    "src"
-  ],
-  "sideEffects": [
-    "**/*.css"
+    "dist",
+    "README.md"
   ],
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsup",
+    "build:demo": "vite build",
+    "typecheck": "tsc",
     "test": "playwright test",
     "format": "prettier --write ."
   },
@@ -25,10 +31,33 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
+    "@types/react": "^19.2.14",
     "@vitejs/plugin-react": "^6.3.1",
     "prettier": "^3.10.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tsup": "^8.3.0",
+    "typescript": "^5.9.0",
     "vite": "^8.4.1"
-  }
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/appna-io/device-emulator.git"
+  },
+  "homepage": "https://appna-io.github.io/device-emulator/",
+  "keywords": [
+    "react",
+    "device",
+    "emulator",
+    "mobile",
+    "preview",
+    "responsive",
+    "iframe"
+  ],
+  "author": "AppNA",
+  "license": "UNLICENSED"
 }

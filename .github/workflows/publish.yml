@@ -1,0 +1,91 @@
+name: Publish @appna/device-emulator to npm
+
+on:
+  push:
+    branches: [main]
+    # Only what ships in the package: the demo and the tests don't publish.
+    paths: ['src/**', 'package.json', 'tsup.config.js', 'README.md']
+  # By hand: a re-run after a failed publish.
+  workflow_dispatch:
+
+# Don't re-run on the version-bump commit this workflow pushes back to main.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write # commit the version bump + push git tags
+  id-token: write # npm trusted publishing (OIDC): no publish token anywhere
+
+jobs:
+  publish:
+    if: |
+      !contains(github.event.head_commit.message, '[skip ci]') &&
+      !contains(github.event.head_commit.message, '[skip publish]')
+    runs-on: ubuntu-latest
+    steps:
+      # main's tip, not the pushed commit: runs queue one at a time, so this one starts from the last run's bump.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # Trusted publishing needs npm 11.5.1 or later, which Node 24 ships.
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Install the test browsers
+        run: npx playwright install --with-deps
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump patch version
+        run: npm version patch --no-git-tag-version
+
+      - name: Read new version
+        id: version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      # Packed before the push: what is published is what was built and tested, whatever the rebase below brings in.
+      - name: Pack
+        run: npm pack --pack-destination "$RUNNER_TEMP"
+
+      # main may have moved since checkout: rebase the bump onto it and push again.
+      - name: Commit version bump
+        run: |
+          git add package.json package-lock.json
+          git commit -m "chore: release v${{ steps.version.outputs.version }} [skip ci]"
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
+
+      # No token: npm exchanges the job's OIDC token, for the trusted publisher set on npmjs.com
+      # (appna-io/device-emulator, publish.yml).
+      - name: Publish to npm
+        run: npm publish "$RUNNER_TEMP/appna-device-emulator-${{ steps.version.outputs.version }}.tgz"
+
+      - name: Create Git tag
+        run: |
+          git tag "v${{ steps.version.outputs.version }}"
+          git push origin "v${{ steps.version.outputs.version }}"

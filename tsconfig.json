@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "paths": { "@appna/device-emulator": ["./src/index.d.ts"] }
+  },
+  "include": ["tests/types.tsx"]
+}

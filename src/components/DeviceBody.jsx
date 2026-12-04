@@ -20,9 +20,9 @@ function DeviceHardware({ screen, frame, openings }) {
   );
 }
 
-export default function DeviceFrame({ device, geometry, settings, scale, children }) {
+export default function DeviceBody({ view, children }) {
+  const { device, geometry, orientation, scale, showFrame } = view;
   const { screen, frame, openings, homeIndicator } = device;
-  const { orientation, showFrame } = settings;
   const { body, edge } = geometry;
   const bodyRadius = showFrame ? frame.radius + frame.band : 0;
 

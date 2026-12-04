@@ -56,17 +56,9 @@ function ZoomControls({ scale, isFitted, onChange }) {
   );
 }
 
-export default function EmulatorToolbar({
-  devices,
-  device,
-  geometry,
-  settings,
-  scale,
-  keyboard,
-  onChange,
-  onReload,
-}) {
-  const { orientation, zoom, showFrame, showStatusBar } = settings;
+export default function EmulatorToolbar({ devices, view, settings, onChange, onReload }) {
+  const { device, geometry, isFitted, keyboard, page, scale } = view;
+  const { orientation, showFrame, showStatusBar } = settings;
   const { screen, viewport, statusBarHeight } = geometry;
   const hasStatusBar = device.statusBar.height[orientation] > 0;
 
@@ -103,7 +95,7 @@ export default function EmulatorToolbar({
       />
       <ZoomControls
         scale={scale}
-        isFitted={zoom === null}
+        isFitted={isFitted}
         onChange={(value) => onChange({ zoom: value })}
       />
       <div className="de-group de-switches">
@@ -122,6 +114,8 @@ export default function EmulatorToolbar({
         <Switch
           label="Keyboard"
           isOn={keyboard.isOpen}
+          disabled={!page}
+          title={page ? undefined : 'Types into React content only'}
           onClick={keyboard.isOpen ? keyboard.hide : keyboard.show}
         />
       </div>

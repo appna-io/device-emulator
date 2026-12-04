@@ -1,49 +1,80 @@
 # Device Emulator
 
-A React component that shows your app inside a phone or tablet frame, with an on-screen keyboard that
-types into it.
+See any website or React app on a phone or tablet, with an on-screen keyboard that types.
 
-## Use
+**[Try the demo](https://appna-io.github.io/device-emulator/)**
 
 ```bash
-npm install github:igbaryya/device-emulator
+npm install @appna/device-emulator
 ```
+
+## Put something on a device
 
 ```jsx
-import DeviceEmulator from 'device-emulator';
+import { DeviceFrame } from '@appna/device-emulator';
 
-<DeviceEmulator>
+<DeviceFrame url="https://appna.io" />
+
+<DeviceFrame device="pixel-9">
+  <iframe title="My site" src="https://appna.io" />
+</DeviceFrame>
+
+<DeviceFrame device="ipad" orientation="landscape">
   <App />
-</DeviceEmulator>;
+</DeviceFrame>
 ```
 
-It fills the window's height. Pass `style={{ height: '100%' }}` to fit it into a container.
+Use `url` for a website, your own `<iframe>` when you need to control it, or React content. The device
+fits its container, so give the container a height.
 
-To add your own devices, pass a list: `devices={[...DEVICES, myDevice]}`. `DEVICES` is exported next to
-the component, and [src/devices.js](src/devices.js) shows what a device needs.
+| Prop                         | Default              | What it does                                                 |
+| ---------------------------- | -------------------- | ------------------------------------------------------------ |
+| `device`                     | `'iphone-16-pro'`    | A device's id, a device of your own, or `null` for no device |
+| `orientation`                | `'portrait'`         | `'portrait'` or `'landscape'`                                |
+| `zoom`                       | fits the container   | `1` is the device's real size                                |
+| `showFrame`, `showStatusBar` | `true`               | The phone's body, and its clock and battery                  |
+| `statusBarColor`             | white, for a website | The colour behind the clock. React content sets it by itself |
+
+Changing `device` to `null` and back keeps the same iframe, so the page never reloads.
+
+The ids are `iphone-16-pro`, `iphone-16-pro-max`, `iphone-se`, `galaxy-s25`, `pixel-9` and `ipad`.
+[src/devices.js](src/devices.js) shows what a device of your own needs.
+
+## Add the controls
+
+`DeviceEmulator` is the same device with controls for its model, size, rotation, zoom and keyboard. It
+takes the same `url` or children, and fills the window's height unless you pass a `style`.
+
+```jsx
+import { DeviceEmulator } from '@appna/device-emulator';
+
+<DeviceEmulator url="https://appna.io" />;
+```
+
+## Limits
+
+- Some websites, like Google and GitHub, don't allow other pages to show them. They stay blank.
+- The on-screen keyboard types into React content only. Browsers block typing into another website.
+- JavaScript in React content that reads `window` or `document` gets your page, so `window.innerWidth`
+  and `matchMedia` don't follow the device. CSS does.
+
+## How it works
+
+- **Real viewport.** The content is in an iframe of the device's size, so breakpoints, `vh` units and
+  fixed elements follow the device. Zoom only scales the picture.
+- **React content.** It renders into that iframe through a portal. Your page's stylesheets and `<html>`
+  attributes are copied in and kept in sync, and `env(safe-area-inset-*)` gets the device's insets.
+- **Status bar.** While it is on, the content gets the height below it.
+- **Keyboard.** Opening it shrinks what is visible, not the page, so the layout doesn't jump.
 
 ## Development
 
 ```bash
 npm install
-npm run dev   # http://localhost:4777
+npx playwright install
+npm run dev   # the demo, on http://localhost:4777
 npm test      # Chromium, Firefox and WebKit
 ```
 
-The tests need Playwright's browsers: `npx playwright install`.
-
-## How it works
-
-- **Real viewport.** The app renders through a React portal into an iframe of the device's size, so CSS
-  breakpoints, `vh` units and fixed elements follow the device. Zoom only scales the picture.
-- **Same styles.** The host page's stylesheets and `<html>` attributes are copied into the iframe and
-  kept in sync. `env(safe-area-inset-*)` is replaced with the selected device's insets.
-- **Status bar.** While it is on, the app gets the height below it. Turn it off for the full screen.
-- **Keyboard.** Opening it shrinks what is visible, not the page, so the layout doesn't jump. The
-  focused field stays above the keys.
-
-## Limits
-
-- It previews React components, not a URL.
-- JavaScript in the app that reads `window` or `document` gets the host page. `window.innerWidth`,
-  `matchMedia` and portals to `document.body` don't follow the device. CSS does.
+A push to `main` that changes the package publishes its next patch version. Put `[skip publish]` in the
+commit message to hold it back. Every push updates the demo.

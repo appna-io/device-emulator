@@ -50,6 +50,7 @@ export function useKeyboard(page) {
   const show = () => {
     const lastField = lastFieldRef.current;
     const target = page?.contains(lastField) ? lastField : findTextField(page);
+    page?.defaultView.focus();
     if (target) target.focus();
     else setIsPinned(true);
   };

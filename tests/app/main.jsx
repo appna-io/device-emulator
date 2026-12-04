@@ -1,6 +1,6 @@
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import DeviceEmulator from '../../src/index.js';
+import { DeviceEmulator } from '../../src/index.js';
 import './app.css';
 
 function NoteForm() {

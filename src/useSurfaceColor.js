@@ -15,7 +15,7 @@ function readSurfaceColor(page) {
 }
 
 export function useSurfaceColor(page) {
-  const [color, setColor] = useState('black');
+  const [color, setColor] = useState(null);
 
   useEffect(() => {
     if (!page) return undefined;
@@ -29,6 +29,7 @@ export function useSurfaceColor(page) {
       mutations.disconnect();
       resizes.disconnect();
       stopListening();
+      setColor(null);
     };
   }, [page]);
 

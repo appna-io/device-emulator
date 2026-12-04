@@ -1,32 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { revealCaret } from '../typing.js';
-import { useContainedNavigation } from '../useContainedNavigation.js';
-import { useHostStyles } from '../useHostStyles.js';
 import { useSurfaceColor } from '../useSurfaceColor.js';
+import DevicePage from './DevicePage.jsx';
 import DeviceStatusBar from './DeviceStatusBar.jsx';
-
-const BLANK_PAGE = `<!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <style>
-      html { overflow: auto !important; }
-      body { margin: 0; overflow: visible !important; }
-      html, body { overscroll-behavior: auto !important; }
-      * { scrollbar-width: none; }
-      ::-webkit-scrollbar { display: none; }
-    </style>
-  </head>
-  <body></body>
-</html>`;
-
-function toSafeAreaCss(safeArea) {
-  const variables = Object.entries(safeArea).map(
-    ([side, inset]) => `--safe-area-inset-${side}: ${inset}px;`,
-  );
-  return `:root { ${variables.join(' ')} }`;
-}
 
 function useCaretReveal(viewportRef, field) {
   useEffect(() => {
@@ -37,14 +13,12 @@ function useCaretReveal(viewportRef, field) {
   }, [viewportRef, field]);
 }
 
-export default function DeviceScreen({ device, geometry, keyboard, page, onLoad, children }) {
-  const viewportRef = useRef(null);
-  const surface = useSurfaceColor(page);
+export default function DeviceScreen({ view, url, statusBarColor, children }) {
+  const { device, geometry, keyboard, page, setPage } = view;
   const { viewport, statusBarHeight, safeArea, keyboardHeight } = geometry;
-  const keyboardInset = keyboard.isOpen ? keyboardHeight : 0;
+  const viewportRef = useRef(null);
+  const pageColor = useSurfaceColor(page);
 
-  useHostStyles(page);
-  useContainedNavigation(page);
   useCaretReveal(viewportRef, keyboard.field);
 
   return (
@@ -54,24 +28,27 @@ export default function DeviceScreen({ device, geometry, keyboard, page, onLoad,
           platform={device.platform}
           height={statusBarHeight}
           padding={device.statusBar.padding}
-          surface={surface}
+          surface={statusBarColor ?? pageColor}
         />
       )}
       <div
         ref={viewportRef}
         className="de-viewport"
-        style={{ '--de-height': `${viewport.height}px`, '--de-inset': `${keyboardInset}px` }}
+        style={{
+          '--de-height': `${viewport.height}px`,
+          '--de-inset': `${keyboard.isOpen ? keyboardHeight : 0}px`,
+        }}
       >
-        <iframe
-          className="de-page"
-          title={`${device.name} preview`}
-          srcDoc={BLANK_PAGE}
-          style={viewport}
-          onLoad={({ currentTarget }) => onLoad(currentTarget.contentDocument)}
-        />
+        <DevicePage
+          url={url}
+          title={device.name}
+          size={viewport}
+          safeArea={safeArea}
+          onPageChange={setPage}
+        >
+          {children}
+        </DevicePage>
       </div>
-      {page && createPortal(<style>{toSafeAreaCss(safeArea)}</style>, page.head)}
-      {page && createPortal(children, page.body)}
     </>
   );
 }
