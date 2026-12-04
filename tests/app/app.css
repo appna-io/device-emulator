@@ -1,0 +1,50 @@
+* {
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+}
+
+button {
+  padding: 20px;
+  border: 3px solid red;
+  font-size: 40px;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  background: rgb(20, 30, 90);
+  color: white;
+}
+
+[data-theme='dark'] header {
+  background: rgb(255, 250, 230);
+}
+
+#breakpoint::before {
+  content: 'phone';
+}
+
+@media (min-width: 768px) {
+  #breakpoint::before {
+    content: 'tablet';
+  }
+}
+
+#tall {
+  height: 900px;
+}
+
+#message {
+  display: block;
+  margin-bottom: 60px;
+}
+
+footer {
+  position: fixed;
+  inset: auto 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: gold;
+}
