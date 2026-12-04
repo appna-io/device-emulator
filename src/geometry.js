@@ -28,3 +28,11 @@ export function getFitScale(workspace, body) {
   if (!workspace) return 1;
   return Math.min(1, workspace.width / body.width, workspace.height / body.height);
 }
+
+export function getPageInset(workspace, { body, edge, statusBarHeight }, scale) {
+  const inline = Math.max(0, workspace.width - body.width * scale) / 2;
+  const block = Math.max(0, workspace.height - body.height * scale) / 2;
+  const left = workspace.left + inline + edge.width * scale;
+  const bottom = workspace.top + block + edge.height * scale;
+  return { top: bottom + statusBarHeight * scale, right: left, bottom, left };
+}

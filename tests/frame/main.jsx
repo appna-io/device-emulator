@@ -9,6 +9,7 @@ const CONTENT = {
   react: <input id="note" />,
 };
 
+document.documentElement.dir = params.get('dir') ?? 'ltr';
 window.messages = [];
 window.addEventListener('message', ({ data }) => window.messages.push(data));
 
@@ -20,8 +21,12 @@ function App() {
       <button type="button" onClick={() => setDevice(device ? null : 'iphone-16-pro')}>
         Switch
       </button>
-      <div style={{ width: 1000, height: 700 }}>
-        <DeviceFrame device={device} url={params.get('url') ?? undefined}>
+      <div id="container" style={{ width: 1000, height: 700 }}>
+        <DeviceFrame
+          device={device}
+          url={params.get('url') ?? undefined}
+          onLayout={(layout) => (window.layout = layout)}
+        >
           {CONTENT[params.get('content')]}
         </DeviceFrame>
       </div>

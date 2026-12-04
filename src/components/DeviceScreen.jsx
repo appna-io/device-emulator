@@ -4,6 +4,8 @@ import { useSurfaceColor } from '../useSurfaceColor.js';
 import DevicePage from './DevicePage.jsx';
 import DeviceStatusBar from './DeviceStatusBar.jsx';
 
+const FILL = { width: '100%', height: '100%' };
+
 function useCaretReveal(viewportRef, field) {
   useEffect(() => {
     if (!field) return undefined;
@@ -14,7 +16,7 @@ function useCaretReveal(viewportRef, field) {
 }
 
 export default function DeviceScreen({ view, url, statusBarColor, children }) {
-  const { device, geometry, keyboard, page, setPage } = view;
+  const { device, geometry, isBare, keyboard, page, setPage } = view;
   const { viewport, statusBarHeight, safeArea, keyboardHeight } = geometry;
   const viewportRef = useRef(null);
   const pageColor = useSurfaceColor(page);
@@ -42,7 +44,7 @@ export default function DeviceScreen({ view, url, statusBarColor, children }) {
         <DevicePage
           url={url}
           title={device.name}
-          size={viewport}
+          size={isBare ? FILL : viewport}
           safeArea={safeArea}
           onPageChange={setPage}
         >

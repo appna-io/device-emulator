@@ -35,6 +35,7 @@ fits its container, so give the container a height.
 | `zoom`                       | fits the container   | `1` is the device's real size                                |
 | `showFrame`, `showStatusBar` | `true`               | The phone's body, and its clock and battery                  |
 | `statusBarColor`             | white, for a website | The colour behind the clock. React content sets it by itself |
+| `onLayout`                   |                      | Called with the page's scale and its distance from each edge |
 
 Changing `device` to `null` and back keeps the same iframe, so the page never reloads.
 
@@ -66,6 +67,10 @@ import { DeviceEmulator } from '@appna/device-emulator';
 - **React content.** It renders into that iframe through a portal. Your page's stylesheets and `<html>`
   attributes are copied in and kept in sync, and `env(safe-area-inset-*)` gets the device's insets.
 - **Status bar.** While it is on, the content gets the height below it.
+- **Fit.** The device follows its container at once. Only a new device, zoom or rotation animates. A hidden
+  container keeps its last size.
+- **Light and dark.** On a device, the content follows the computer's mode, not your page's. Chrome and
+  Safari always do that for a website in a frame, so this keeps the status bar in step with it.
 - **Keyboard.** Opening it shrinks what is visible, not the page, so the layout doesn't jump.
 
 ## Development

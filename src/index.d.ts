@@ -32,6 +32,13 @@ export interface Device {
   homeIndicator: { width: number; height: number; bottom: number } | null;
 }
 
+export interface DeviceLayout {
+  /** How big the page is drawn: `1` is its real size. */
+  scale: number;
+  /** How far the page is from each edge of the container. */
+  inset: Insets;
+}
+
 interface ContentProps {
   /** The website to show. It wins over `children`. */
   url?: string;
@@ -51,6 +58,8 @@ export interface DeviceFrameProps extends ContentProps {
   showStatusBar?: boolean;
   /** React content sets this by itself. A website’s status bar is white unless you say. */
   statusBarColor?: string;
+  /** Called when the page is drawn at another size or place in the container. */
+  onLayout?: (layout: DeviceLayout) => void;
 }
 
 export interface DeviceEmulatorProps extends ContentProps {

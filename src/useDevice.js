@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { createBareDevice } from './devices.js';
-import { getFitScale, getGeometry } from './geometry.js';
+import { NO_DEVICE, NO_INSETS } from './devices.js';
+import { getFitScale, getGeometry, getPageInset } from './geometry.js';
 import { useKeyboard } from './useKeyboard.js';
-
-const UNMEASURED = { width: 0, height: 0 };
 
 function useContentSize(ref) {
   const [size, setSize] = useState(null);
 
   useEffect(() => {
-    const observer = new ResizeObserver(([{ contentRect }]) => setSize(contentRect));
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      if (contentRect.width && contentRect.height) setSize(contentRect);
+    });
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [ref]);
@@ -17,29 +17,44 @@ function useContentSize(ref) {
   return size;
 }
 
+function useIsNew(value) {
+  const lastValue = useRef(value);
+
+  useEffect(() => {
+    lastValue.current = value;
+  }, [value]);
+
+  return lastValue.current !== value;
+}
+
 export function useDevice({ device, orientation, zoom, showFrame, showStatusBar }) {
   const workspaceRef = useRef(null);
   const workspace = useContentSize(workspaceRef);
+  const isResized = useIsNew(workspace);
   const [page, setPage] = useState(null);
   const keyboard = useKeyboard(page);
 
   const isBare = device === null;
-  const shownDevice = device ?? createBareDevice(workspace ?? UNMEASURED);
+  const isMeasured = workspace !== null;
+  const shownDevice = device ?? NO_DEVICE;
   const look = {
     orientation: isBare ? 'portrait' : orientation,
     showFrame: showFrame && !isBare,
     showStatusBar,
   };
   const geometry = getGeometry(shownDevice, look);
+  const scale = isBare ? 1 : (zoom ?? getFitScale(workspace, geometry.body));
 
   return {
     ...look,
     device: shownDevice,
     isBare,
     isFitted: zoom === null,
-    isMeasured: workspace !== null,
+    isMeasured,
+    isResized,
     geometry,
-    scale: isBare ? 1 : (zoom ?? getFitScale(workspace, geometry.body)),
+    scale,
+    inset: isBare || !isMeasured ? NO_INSETS : getPageInset(workspace, geometry, scale),
     keyboard,
     page,
     setPage,

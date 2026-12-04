@@ -93,21 +93,16 @@ export const CUSTOM_DEVICE = {
 
 export const CUSTOM_SIZE = { min: 240, max: 2560 };
 
-const NO_INSETS = insets(0, 0, 0, 0);
+export const NO_INSETS = insets(0, 0, 0, 0);
 
-export function createBareDevice({ width, height }) {
-  return {
-    ...CUSTOM_DEVICE,
-    id: 'none',
-    name: 'Preview',
-    screen: { width, height, radius: 0 },
-    frame: { inline: 0, block: 0, band: 0, radius: 0, color: 'transparent', buttons: 'none' },
-    statusBar: { height: { portrait: 0, landscape: 0 }, padding: 0 },
-    safeArea: { portrait: NO_INSETS, landscape: NO_INSETS },
-    keyboardHeight: { portrait: 0, landscape: 0 },
-    homeIndicator: null,
-  };
-}
+export const NO_DEVICE = {
+  ...CUSTOM_DEVICE,
+  id: 'none',
+  name: 'Preview',
+  statusBar: { height: { portrait: 0, landscape: 0 }, padding: 0 },
+  safeArea: { portrait: NO_INSETS, landscape: NO_INSETS },
+  homeIndicator: null,
+};
 
 export function findDevice(device) {
   if (typeof device !== 'string') return device;

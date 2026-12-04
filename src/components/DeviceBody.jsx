@@ -20,26 +20,34 @@ function DeviceHardware({ screen, frame, openings }) {
   );
 }
 
-export default function DeviceBody({ view, children }) {
-  const { device, geometry, orientation, scale, showFrame } = view;
-  const { screen, frame, openings, homeIndicator } = device;
+function getStyles({ device, geometry, isBare, scale, showFrame }) {
+  if (isBare) return {};
+  const { screen, frame } = device;
   const { body, edge } = geometry;
-  const bodyRadius = showFrame ? frame.radius + frame.band : 0;
+
+  return {
+    stage: { width: body.width * scale, height: body.height * scale },
+    device: {
+      ...body,
+      borderRadius: showFrame ? frame.radius + frame.band : 0,
+      '--de-scale': scale,
+    },
+    display: {
+      inset: `${edge.height}px ${edge.width}px`,
+      borderRadius: showFrame ? screen.radius : 0,
+    },
+  };
+}
+
+export default function DeviceBody({ view, children }) {
+  const { orientation, showFrame } = view;
+  const { screen, frame, openings, homeIndicator } = view.device;
+  const styles = getStyles(view);
 
   return (
-    <div className="de-stage" style={{ width: body.width * scale, height: body.height * scale }}>
-      <div
-        className="de-device"
-        data-orientation={orientation}
-        style={{ ...body, borderRadius: bodyRadius, '--de-scale': scale }}
-      >
-        <div
-          className="de-display"
-          style={{
-            inset: `${edge.height}px ${edge.width}px`,
-            borderRadius: showFrame ? screen.radius : 0,
-          }}
-        >
+    <div className="de-stage" style={styles.stage}>
+      <div className="de-device" data-orientation={orientation} style={styles.device}>
+        <div className="de-display" style={styles.display}>
           {children}
           {homeIndicator && <span className="de-home-indicator" style={homeIndicator} />}
         </div>
