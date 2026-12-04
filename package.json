@@ -1,6 +1,6 @@
 {
   "name": "@appna/device-emulator",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "See any website or React app on a phone or tablet, with an on-screen keyboard that types.",
   "type": "module",
   "main": "./dist/index.cjs",
