@@ -5,6 +5,10 @@ types into it.
 
 ## Use
 
+```bash
+npm install github:igbaryya/device-emulator
+```
+
 ```jsx
 import DeviceEmulator from 'device-emulator';
 
